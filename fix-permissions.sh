@@ -1,21 +1,15 @@
 #!/bin/bash
-# fix-permissions.sh
-# Fix permissions for Laravel, Nuxt, and Docker volumes
 
-echo "Fixing Docker socket permissions..."
-# Make sure your user can access Docker
-sudo chown $USER:docker /var/run/docker.sock
-sudo chmod 660 /var/run/docker.sock
+# Fix Laravel storage and cache permissions
+echo "Fixing Laravel permissions..."
 
-echo "Fixing Laravel folders..."
-sudo chown -R $USER:$USER backend/storage backend/bootstrap/cache
-sudo chmod -R u+rwX backend/storage backend/bootstrap/cache
+# Fix storage permissions
+docker compose -f ./docker/compose.yml exec -T app chown -R www-data:www-data /var/www/storage
+docker compose -f ./docker/compose.yml exec -T app chown -R www-data:www-data /var/www/bootstrap/cache
 
-echo "Fixing Nuxt folder..."
-sudo chown -R $USER:$USER client/.nuxt
-sudo chmod -R u+rwX client/.nuxt
+# Set proper permissions
+docker compose -f ./docker/compose.yml exec -T app chmod -R 775 /var/www/storage
+docker compose -f ./docker/compose.yml exec -T app chmod -R 775 /var/www/bootstrap/cache
 
-echo "Fixing Docker volumes (if any)..."
-sudo chown -R $USER:$USER docker/volumes
+echo "Permissions fixed!"
 
-echo "All permissions fixed! You should now be able to run Docker, Nuxt, and Artisan without sudo."

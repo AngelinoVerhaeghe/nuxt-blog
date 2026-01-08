@@ -1,86 +1,62 @@
-# Makefile for Dockerized Laravel + Nuxt environment
+.PHONY: help up start stop down orphans recreate logs artisan shell clean laravel nuxt fix-permissions
 
-# Default target
-.PHONY: help
-help:
-	@echo "Usage:"
-	@echo "  make up               - Build and start all containers"
-	@echo "  make down             - Stop and remove all containers (keep volumes)"
-	@echo "  make stop             - Stop running containers"
-	@echo "  make restart          - Restart containers"
-	@echo "  make logs             - Follow logs of Laravel, DB, Nginx"
-	@echo "  make logs-all         - Follow logs of all containers including Nuxt"
-	@echo "  make composer         - Run composer inside Laravel container"
-	@echo "  make migrate          - Run Laravel migrations"
-	@echo "  make migrate-fresh    - Drop, migrate and seed the database"
-	@echo "  make nuxt             - Start Nuxt dev server"
-	@echo "  make nuxt-build       - Build Nuxt for production"
-	@echo "  make nuxt-stop        - Stop Nuxt container"
-	@echo "  make fix-permissions  - Fix permissions for Laravel, Nuxt, and Docker volumes"
+# Run `make help` to see an overview of all commands/utilities
 
-# ----------------------------
-# Docker Compose - Laravel + MySQL + Nginx
-# ----------------------------
+## —— 🐝 Utilities ——————————————————————————————————————————————————————————————
+help: ## Outputs this help screen
+	@grep -E '(^[a-zA-Z0-9_-]+:.*?##.*$$)|(^##)' $(MAKEFILE_LIST) \
+		| awk 'BEGIN {FS = ":.*?## "}{printf "\033[32m%-30s\033[0m %s\n", $$1, $$2}' \
+		| sed -e 's/\[32m##/[33m/'
 
-.PHONY: up
-up:
-	docker compose up -d --build
+## —— 🐳 Docker —————————————————————————————————————————————————————————————————
+up:	## Run the project, including all docker containers (Laravel API + Nuxt)
+	@echo "Cleaning up any conflicting containers..."
+	-docker rm -f laravel_db laravel_app laravel_nginx nuxt_frontend 2>/dev/null || true
+	@echo "Starting all containers (Laravel API + Nuxt)..."
+	docker compose -f ./docker/compose.yml up -d
+	@echo "Waiting for containers to be ready..."
+	@sleep 3
+	@$(MAKE) fix-permissions
 
-.PHONY: down
-down:
-	docker compose down
+fix-permissions: ## Fix Laravel storage and cache permissions
+	@echo "Fixing Laravel permissions..."
+	@./fix-permissions.sh
 
-.PHONY: stop
-stop:
-	docker compose stop
+start: ## Start existing containers without recreating (preserves database)
+	@echo "Starting existing containers..."
+	docker compose -f ./docker/compose.yml start
 
-.PHONY: restart
-restart:
-	docker compose restart
+laravel: ## Start only Laravel API (app, nginx, db)
+	@echo "Starting Laravel API services..."
+	docker compose -f ./docker/compose.yml up -d app nginx db
 
-.PHONY: logs
-logs:
-	docker compose logs -f app db laravel_nginx
+nuxt: ## Start only Nuxt frontend
+	@echo "Starting Nuxt frontend..."
+	docker compose -f ./docker/compose.yml up -d nuxt
 
-.PHONY: logs-all
-logs-all:
-	docker compose logs -f
+clean: ## Remove conflicting containers (laravel_db, laravel_app, laravel_nginx, nuxt_frontend)
+	@echo "Removing conflicting containers..."
+	-docker rm -f laravel_db laravel_app laravel_nginx nuxt_frontend 2>/dev/null || true
+	@echo "Done!"
 
-# Run composer inside Laravel container
-.PHONY: composer
-composer:
-	docker compose exec app composer $(filter-out $@,$(MAKECMDGOALS))
+stop:	## Stop the project, the docker containers won't be removed
+	docker compose -f ./docker/compose.yml stop
 
-# Run Laravel migrations
-.PHONY: migrate
-migrate:
-	docker compose exec app php artisan migrate
+down:	## Stop the project, the docker containers *will* be removed
+	docker compose -f ./docker/compose.yml down
 
-# Drop, migrate, and seed database
-.PHONY: migrate-fresh
-migrate-fresh:
-	docker compose exec app php artisan migrate:fresh --seed
+orphans: ## Remove all docker containers that are not in use
+	docker compose -f ./docker/compose.yml up -d --remove-orphans
 
-# Fix permissions for Laravel, Nuxt, and Docker volumes
-.PHONY: fix-permissions
-fix-permissions:
-	./fix-permissions.sh
+recreate: ## Recreate the project, including all docker containers
+	docker compose -f ./docker/compose.yml up -d --force-recreate
 
-# ----------------------------
-# Nuxt Frontend
-# ----------------------------
+logs: ## Tail the logs of all running containers
+	docker compose -f ./docker/compose.yml logs -f
 
-# Start Nuxt dev server
-.PHONY: nuxt
-nuxt:
-	docker compose up -d nuxt
+artisan: ## Run Laravel Artisan commands
+	docker compose -f ./docker/compose.yml exec app php artisan $(filter-out $@,$(MAKECMDGOALS))
 
-# Build Nuxt for production
-.PHONY: nuxt-build
-nuxt-build:
-	docker compose exec nuxt npm run build
-
-# Stop Nuxt container
-.PHONY: nuxt-stop
-nuxt-stop:
-	docker compose stop nuxt
+shell: ## Enter the PHP container (app)
+	docker compose -f ./docker/compose.yml exec app bash	
+			
