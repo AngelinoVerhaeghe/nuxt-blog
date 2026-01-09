@@ -1,4 +1,4 @@
-.PHONY: help up start stop down orphans recreate logs artisan shell clean laravel nuxt fix-permissions
+.PHONY: help up start stop down orphans recreate logs artisan shell clean laravel nuxt fix-permissions build
 
 # Run `make help` to see an overview of all commands/utilities
 
@@ -37,6 +37,10 @@ nuxt: ## Start only Nuxt frontend
 clean: ## Remove conflicting containers (laravel_db, laravel_app, laravel_nginx, nuxt_frontend)
 	@echo "Removing conflicting containers..."
 	-docker rm -f laravel_db laravel_app laravel_nginx nuxt_frontend 2>/dev/null || true
+	@echo "Done!"
+
+build: ## Build the project
+	docker compose -f ./docker/compose.yml build app
 	@echo "Done!"
 
 stop:	## Stop the project, the docker containers won't be removed
