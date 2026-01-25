@@ -12,6 +12,15 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
+        // Fixed admin user for Filament /admin
+        User::firstOrCreate(
+            ['email' => 'admin@admin.com'],
+            [
+                'name' => 'Admin',
+                'password' => bcrypt('test123'),
+            ]
+        );
+
         $user = User::firstOrCreate(
             ['email' => 'test@example.com'],
             [

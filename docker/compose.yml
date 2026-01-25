@@ -51,7 +51,8 @@ services:
     environment:
       NUXT_HOST: 0.0.0.0
       NUXT_PORT: 3000
-      API_BASE: http://laravel_nginx/api
+      # Use Nuxt same-origin proxy (/api -> laravel_nginx)
+      API_BASE: /api
 
 volumes:
   dbdata:
