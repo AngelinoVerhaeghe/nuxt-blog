@@ -8,7 +8,8 @@ export default defineNuxtConfig({
   modules: ['@nuxt/fonts', '@nuxt/icon', '@nuxt/image'],
   runtimeConfig: {
     public: {
-      apiBase: process.env.API_BASE || 'http://localhost:8000/api'
+      // Use same-origin proxy to avoid Docker hostnames in browser.
+      apiBase: process.env.API_BASE || '/api'
     }
   },
   vite: {
@@ -24,7 +25,7 @@ export default defineNuxtConfig({
         { name: 'description', content: 'My App description' },
       ],
       bodyAttrs: {
-        class: 'smooth-scroll antialiased',
+        class: 'smooth-scroll antialiased bg-zinc-950 text-zinc-100 overflow-x-hidden',
       },
     },
   },

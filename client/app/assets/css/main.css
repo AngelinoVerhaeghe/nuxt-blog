@@ -7,4 +7,37 @@ body {
 h1, h2, h3, h4, h5, h6 {
     font-family: 'Tomorrow', sans-serif;
 }
+
+/* Basic styling for HTML coming from Filament RichEditor */
+.rich-content {
+    color: rgb(228 228 231); /* zinc-200 */
+    line-height: 1.8;
+}
+
+.rich-content > * + * {
+    margin-top: 1rem;
+}
+
+.rich-content a {
+    color: rgb(125 211 252); /* sky-300 */
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.rich-content h2 {
+    margin-top: 2rem;
+    font-size: 1.5rem;
+    line-height: 2rem;
+}
+
+.rich-content h3 {
+    margin-top: 1.5rem;
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+}
+
+.rich-content ul,
+.rich-content ol {
+    padding-left: 1.25rem;
+}
   
